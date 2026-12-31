@@ -9,7 +9,7 @@ const taniAcik=()=>{try{return localStorage.getItem(TANI)!=='0'}catch{return fal
 const oturumSakla=()=>{try{if(taniAcik()&&yenileme)localStorage.setItem(YEN,yenileme);else localStorage.removeItem(YEN)}catch{}};
 const taniKoy=v=>{try{if(v)localStorage.removeItem(TANI);else{localStorage.setItem(TANI,'0');localStorage.removeItem(YEN)}}catch{return false}if(acik)oturumSakla();return true};
 class Hata extends Error{constructor(y,kod){super(y);this.kod=kod}}
-const YANLIS='S44 kimliği ya da şifre yanlış.';
+const YANLIS='E-posta ya da şifre yanlış.';
 
 /* ---------- giriş ---------- */
 async function getir(url,ayar){
@@ -18,8 +18,9 @@ async function getir(url,ayar){
  catch{throw new Hata('Bağlantı kurulamadı. İnternetini kontrol et.','internet')}finally{clearTimeout(t)}}
 async function girisYap(kimlik,sifre){
  kimlik=kimlik.trim().toLowerCase();
- if(!/^[a-z0-9]{4,16}$/.test(kimlik)||!sifre)throw new Hata(YANLIS,'yanlis');
- const r=await getir(S44.giris+'?key='+S44.anahtar,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:kimlik+'@s44games.invalid',password:sifre,returnSecureToken:true})});
+ const posta=/^[^\s@]{1,64}@[^\s@]+\.[a-z]{2,}$/.test(kimlik);
+ if(!(posta||/^[a-z0-9]{4,16}$/.test(kimlik))||!sifre)throw new Hata(YANLIS,'yanlis');
+ const r=await getir(S44.giris+'?key='+S44.anahtar,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:posta?kimlik:kimlik+'@s44games.invalid',password:sifre,returnSecureToken:true})});
  const c=await r.json().catch(()=>({}));
  if(!r.ok){if(/TOO_MANY/.test(c.error&&c.error.message||''))throw new Hata('Çok fazla deneme oldu. Biraz sonra yeniden dene.','cok');if(r.status>=500)throw new Hata('Sunucu cevap vermedi, yeniden dene.','sunucu');throw new Hata(YANLIS,'yanlis')}
  jeton=c.idToken;yenileme=c.refreshToken;jetonBitis=Date.now()+Number(c.expiresIn||3600)*1000;

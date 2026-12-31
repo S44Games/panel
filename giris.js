@@ -3,7 +3,7 @@
 let yanlisSay=0,bekleSon=0;
 function girisCiz(yazi){
  document.body.className='kilitli';if(typeof sayfaSifirla==='function')sayfaSifirla();
- const u=document.getElementById('u');u.innerHTML='<form id="gf" class="giris" novalidate><img src="r/s44.webp" alt="S44" width="150"><label for="kid">S44 kimliğin</label><input id="kid" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="16" enterkeyhint="next"><label for="sfr">Şifren</label><input id="sfr" name="password" type="password" autocomplete="current-password" enterkeyhint="go"><button type="button" id="gt" class="tani" role="switch"><span>Beni tanı</span><i class="anh"></i></button><p id="gh" class="kz" role="alert"></p><button class="dg ana" id="gd">Gir</button></form>';
+ const u=document.getElementById('u');u.innerHTML='<form id="gf" class="giris" novalidate><img src="r/s44.webp" alt="S44" width="150"><label for="kid">E-postan</label><input id="kid" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="120" inputmode="email" enterkeyhint="next"><label for="sfr">Şifren</label><input id="sfr" name="password" type="password" autocomplete="current-password" enterkeyhint="go"><button type="button" id="gt" class="tani" role="switch"><span>Beni tanı</span><i class="anh"></i></button><p id="gh" class="kz" role="alert"></p><button class="dg ana" id="gd">Gir</button></form>';
  const h=document.getElementById('gh');h.textContent=yazi||'';
  const gt=document.getElementById('gt'),gk=()=>{const v=taniAcik();gt.setAttribute('aria-checked',v);gt.querySelector('i').className='anh'+(v?' on':'')};gk();gt.onclick=()=>{taniKoy(!taniAcik());gk()};
  document.getElementById('gf').onsubmit=async e=>{
@@ -20,7 +20,7 @@ async function kendinAc(){
  try{if(await oturumAc())baslat();else girisCiz('')}
  catch(x){if(x.kod!=='internet'&&x.kod!=='sunucu'){kilitle('Oturumun kapandı. Yeniden gir.');return}document.getElementById('gh').textContent=x.message;document.getElementById('gy').hidden=document.getElementById('gc').hidden=false}}
 window.addEventListener('online',()=>{const g=document.getElementById('gy');if(g&&!g.hidden)kendinAc()});
-/* Beni tanı kapalıyken: uygulama 5 dakikadan uzun arkada kalırsa yine kimlik ve şifre istenir. */
+/* Beni tanı kapalıyken: uygulama 5 dakikadan uzun arkada kalırsa yine e-posta ve şifre istenir. */
 let gizlendi=0;
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){gizlendi=Date.now();document.body.classList.add('perde');return}
