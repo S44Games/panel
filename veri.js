@@ -63,7 +63,7 @@ async function istek(yontem,yol,govde,yinele){
  if(no!==oturum)throw new Hata('Oturum değişti.','oturum');   // bu arada çıkış yapıldıysa gelen veri atılır
  if(r.status===403&&acik&&yol.startsWith('/panel/')){kilitle('Oturumun kapandı. Yeniden gir.');throw new Hata('Oturumun kapandı.','oturum')}   // hesap artık sahip değil
  if(r.status===403)throw new Hata('Sunucu buna izin vermedi.','yetki');
- if(!r.ok){const m=c&&c.error&&c.error.status||'';throw new Hata(m==='ALREADY_EXISTS'?'Bu zaten var.':m==='FAILED_PRECONDITION'||m==='ABORTED'?'Bu arada değişmiş. Yenileyip yeniden dene.':'Sunucu hatası ('+r.status+').',m||'sunucu')}
+ if(!r.ok){const m=c&&c.error&&c.error.status||'';throw new Hata(m==='ALREADY_EXISTS'?'Bu zaten var.':m==='FAILED_PRECONDITION'||m==='ABORTED'?'Bu arada değişmiş. Yenileyip yeniden dene.':r.status===429?'Sunucunun günlük okuma hakkı doldu. Kışın saat 11.00, yazın 10.00 gibi yenilenir.':'Sunucu hatası ('+r.status+').',m||'sunucu')}
  return c}
 
 /* Firestore değerleri: Windows panelindeki Firestore.cs ile aynı biçim */

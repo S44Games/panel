@@ -59,7 +59,7 @@ function geri(){if(tabaka){tabaka=null;ciz();return}if(yol.length>1){yol.pop();c
 window.addEventListener('popstate',()=>{if(acik)geri()});
 function ac(f){tabaka=f;ciz()}
 /* alttaki sekmeler: iç sayfa hangisine aitse o yanar, hiçbirine ait değilse Ana sayfa */
-const AIT={testler:'testler',destek:'destek',mesaj:'destek',oyuncular:'oyuncular',oyuncu:'oyuncular',islem:'oyuncular'};
+const AIT={testler:'testler',destek:'destek',mesaj:'destek',karar:'destek',oyuncular:'oyuncular',oyuncu:'oyuncular',islem:'oyuncular'};
 const sekme=()=>{const s=yol.filter(x=>x.s!=='kontrol').pop();return s&&AIT[s.s]||'ana'};
 function ciz(y){
  if(!acik)return;const p=P(),eski=window.scrollY,te=document.querySelector('.tabaka'),ty=te?te.scrollTop:0;ISL=[];document.body.className='';
@@ -75,13 +75,13 @@ U.addEventListener('input',e=>{const i=e.target.dataset.y;if(i!==undefined)ISL[i
 U.addEventListener('change',e=>{const t=e.target;if(t.dataset.b!==undefined)ISL[t.dataset.b](t.value);if(t.dataset.d!==undefined&&t.files[0])ISL[t.dataset.d](t.files[0])});
 
 /* ---------- okuma ---------- */
-let okunuyor=false,sonOkuma=null,okumaHata='';
+let okunuyor=false,sonDeneme=0,sonOkuma=null,okumaHata='';
 const jsn=b=>b&&b.a.json?JSON.parse(b.a.json):null;
 async function ozetli(ad){const e=D['_'+ad];const b=await istek('GET','/panel/'+ad+'?mask.fieldPaths=ozet');if(!b)return null;const oz=alanCoz(b.fields).ozet;if(e&&e.oz===oz)return e.v;const v=jsn(await al('panel/'+ad));D['_'+ad]={oz,v};return v}
 async function resimOku(){const b=await al('panel/resimler');if(!b||D._roz===b.a.ozet)return;const l=await Promise.all(Array.from({length:b.a.sayi},(_,i)=>al('panel/resim_'+i)));D.resim=Object.assign({},...l.map(x=>jsn(x)||{}));D._roz=b.a.ozet}
 const bos=p=>p.catch(x=>{if(x.kod==='yetki')return[];throw x});
 async function yenile(sessiz){
- if(okunuyor||!acik)return;okunuyor=true;const no=oturum;if(!$('yuk')&&!sessiz){const y=document.createElement('div');y.id='yuk';y.className='yuk';document.body.append(y)}
+ if(okunuyor||!acik)return;okunuyor=true;sonDeneme=Date.now();const no=oturum;if(!$('yuk')&&!sessiz){const y=document.createElement('div');y.id='yuk';y.className='yuk';document.body.append(y)}
  try{
   let sonuc,yn,tur=0;do{yn=yazNo;sonuc=await Promise.all([listele('oyuncular'),bos(listele('posta')),bos(listele('kodlar')),bos(listele('destek')),bos(listele('yasaklar')),al('ayar/canli'),al('panel/testler'),al('panel/ayar'),al('panel/istatistik'),al('panel/notlar'),al('panel/durum'),ozetli('hediye'),ozetli('sablonlar'),ozetli('oyunlar'),ozetli('magaza'),
    D.defter?sorgu('panel/defter','kayit',{nerede:['zaman','GREATER_THAN',damga(gunEk(new Date(),-1))]}):listele('panel/defter/kayit'),listele('panel/istek/kuyruk')])}while(yn!==yazNo&&no===oturum&&++tur<3);   // okurken bir şey yazıldıysa eski hâli ekrana koyma
@@ -97,7 +97,7 @@ async function yenile(sessiz){
  if(!sessiz||!yaziyor())cizSakin()}
 const yaziyor=()=>!!tabaka||P().s==='kontrol'||/^(INPUT|TEXTAREA)$/.test(document.activeElement&&document.activeElement.tagName||'');
 function baslat(){history.replaceState({n:1},'');kok('ana');yenile()}
-setInterval(()=>{if(acik&&!document.hidden)yenile(true)},120000);
+setInterval(()=>{if(acik&&!document.hidden&&(!sonDeneme||Date.now()-sonDeneme>=1800000))yenile(true)},60000);   // günlük okuma hakkı için 30 dakikada bir
 function yolaKoy(a,y,v){const p=y.split('/');for(let i=0;i<p.length-1;i++)a=a[p[i]]=a[p[i]]||{};if(v===SIL)delete a[p[p.length-1]];else a[p[p.length-1]]=v}
 const ayarSay=(a,y)=>{const v=D.ayar&&D.ayar[a];return typeof v==='number'?v:y},ayarBol=(a,y)=>{const v=D.ayar&&D.ayar[a];return typeof v==='boolean'?v:y};
 
@@ -197,7 +197,7 @@ const OSEK={
   '<h2>Adalar</h2><div class="ada">'+adalar().map((x,i)=>{const d=adaOda(o,i),kl=d===0&&i>ada;return`<div class="${i===ada?'bu':''} ${kl?'kl':''}"><b class="b">${i+1}. ${k(x)}</b><div class="${d>=ODA?'ye':i===ada?'o':'s'}">${d<0?'bilinmiyor':d>=ODA?'bitirdi':kl?'açılmadı':d===0?'yeni açıldı':d+' / '+ODA}</div><div class="bar"><i class="${d>=ODA?'g':''}" style="width:${Math.max(0,d)*100/ODA}%"></i></div></div>`}).join('')+'</div>'+
   '<h2>Girdiği günler</h2>'+kart('<div class="tkv">'+['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(x=>`<span>${x}</span>`).join('')+tk.join('')+'</div>'+not('Yeşil: girdi. Bu tabloda '+gelen+' gün.'+(a.girisGunleri?'':' Eski sürümde yalnız son 7 gün görünür.')))+kp([['İzlediği reklam',nn(rk),'o']])},
  Postalar(o){const l=D.posta.filter(p=>{const x=p.a;return x.kime===o.id||x.kime==='hepsi'||x.kime==='oncu'&&o.oncu||Array.isArray(x.kimeListe)&&x.kimeListe.includes(o.id)}).sort((a,b)=>(b.a.baslangic||0)-(a.a.baslangic||0));return l.length?l.map(p=>kart(`<div class="iki2" style="justify-content:space-between"><b class="b">${k(p.a.baslik)}</b><span style="flex:none" class="${o.alinan.has(p.id)?'ye':p.a.iptal?'s':'ma'}">${o.alinan.has(p.id)?'Alındı':p.a.iptal?'Geri çekildi':p.a.baslangic>new Date()?'Zamanlandı':tarihMi(p.a.bitis)&&p.a.bitis<new Date()?'Süresi bitti':'Kutuda'}</span></div><div class="s kc2">${tarihSaat(p.a.baslangic)}</div>${K()?odulSar(p.a.oduller):''}`)).join(''):kart(not('Bu oyuncuya posta gitmemiş.'))},
- Cezalar(o){const y=o.yasak;return kart(y?`<b class="kz">Yasak: ${k(y.neden)}</b><div class="s kc2">Bitiş: ${tarihMi(y.bitis)?tarihSaat(y.bitis):'Kalıcı'}, veren ${k(y.veren)}</div>`:'<span class="ye">Şu an cezası yok.</span>')+'<h2>Geçmiş</h2>'+defterL(D.defter.filter(d=>d.a.oyuncuId===o.id&&/^(ceza|uyari)$/.test(d.a.tur)),false)+dg('Ceza ver ya da kaldır','',()=>git('islem',{id:o.id}))},
+ Cezalar(o){const y=o.yasak;return kart(y?`<b class="kz">Yasak: ${k(y.neden)}</b><div class="s kc2">Bitiş: ${tarihMi(y.bitis)?tarihSaat(y.bitis):'Kalıcı'}, veren ${k(y.veren)}</div>`:'<span class="ye">Şu an cezası yok.</span>')+'<h2>Geçmiş</h2>'+defterL(D.defter.filter(d=>d.a.oyuncuId===o.id&&(/^(ceza|uyari)$/.test(d.a.tur)||/^Şikâyet kararı/.test(d.a.islem))),false)+dg('Ceza ver ya da kaldır','',()=>git('islem',{id:o.id}))},
  Destek(o,p,x){return x.des.length?'<div class="k duz">'+[...x.des].sort((a,b)=>(b.a.tarih||0)-(a.a.tarih||0)).map(d=>sat(k(konuAd(d.a.konu)),k(String(d.a.mesaj||'').slice(0,90)),{sag:`<span class="s kc2">${durumAd(d.a.durum)}</span>`,f:()=>git('mesaj',{id:d.id})})).join('')+'</div>':kart(not('Destek mesajı yok.'))},
  Defter(o){return defterL(D.defter.filter(d=>d.a.oyuncuId===o.id),true)}};
 

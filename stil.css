@@ -87,3 +87,10 @@ button.on{margin:0}.cips .on{margin:0;display:block}.men .on{margin:0;display:fl
 /* altta sekmelerin üstünde durur; alttan açılan sayfa varken ve giriş ekranında üstte */
 body:has(.tabaka) #bil,body.kilitli #bil{bottom:auto;top:calc(var(--us) + 10px)}
 .tani{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;margin-top:14px;font-weight:500;font-size:16px}
+
+/* şikâyet kararı */
+.krk{display:flex;align-items:center;gap:12px}.krk>.o1{flex:1;min-width:0}.krk>.o1>b{font-size:18px}
+.krs{display:flex;align-items:center;gap:13px;width:100%;text-align:left;border-radius:14px;padding:12px 15px;margin-top:10px;min-height:66px;--r:var(--ye);background:#1b2b23}.krs i{width:13px;height:13px;border-radius:50%;background:var(--r);flex:none}.krs .o1{flex:1;min-width:0}.krs .o1 b{display:block;font-size:17px;font-weight:600;color:var(--r)}
+.krs.uya{--r:var(--sa);background:#302817}.krs.soh{--r:var(--ta);background:#33241b}.krs.gir{--r:var(--kz);background:#351f20}.krs.kap{opacity:.55}
+.krv{border:2px solid var(--ye)}.krv.uya{border-color:var(--sa)}.krv>b{display:block;font-size:20px;margin:3px 0 2px;color:var(--ye)}.krv.uya>b{color:var(--sa)}
+.krm{background:#0f1218;border-radius:12px;padding:12px 14px;margin-top:10px;font-size:15px}.krm:first-child{margin-top:0}
